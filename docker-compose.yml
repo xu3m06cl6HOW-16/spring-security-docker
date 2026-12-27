@@ -41,15 +41,27 @@ services:
       SPRING_PROFILES_ACTIVE: docker
 
   frontend:
-    image: masteryuanhao/spring-security-frontend:1.1
+    image: masteryuanhao/spring-security-frontend:1.5
     container_name: springboot-frontend
     ports:
-      - "8080:80"
+      - "8082:80"
     depends_on:
       - backend
     networks:
       - spring-network
     restart: unless-stopped
+    
+  nginx:
+    image: masteryuanhao/spring-nginx:1.2
+    container_name: spring-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - spring-network
+   
 
 volumes:
   mysql-data:

@@ -2,7 +2,7 @@
 
 
 
-使用 Spring Boot、Spring Security、JWT、Vue 2、MySQL、Redis 建置的前後端分離專案，並使用 Docker Compose 部署。
+使用 Spring Boot、Spring Security、JWT、Vue 2、MySQL、Redis 建置的前後端分離專案，並透過 Docker、Docker Compose 與 Nginx 部署。
 
 
 
@@ -13,6 +13,8 @@
 | 後端 				| Java、Spring Boot、Spring Security	|
 | 身分驗證 			| JWT 								|
 | 前端 				| Vue 2、Element UI 					|
+| 網頁伺服器 		| Nginx 							|
+| 反向代理 			| Nginx Reverse Proxy 				|
 | 資料庫 			| MySQL 8.0 						|
 | 快取／Token 儲存 	| Redis 							|
 | ORM 				| MyBatis-Plus 						|
@@ -22,26 +24,44 @@
 
 \## 二、系統架構
 
-\- Frontend：Vue 2 前端，使用 Nginx 提供網頁服務。
-\- Backend：Spring Boot REST API。
-\- MySQL：儲存使用者、角色、選單及權限等資料。
-\- Redis：儲存登入相關資訊。
-\- Docker Compose：管理所有服務與容器間的網路。
+本專案採用前後端分離架構，透過 Docker Compose 管理各項服務，並使用 Nginx 作為統一的對外入口。
+
+Nginx（Reverse Proxy）：接收外部 HTTP 請求，依照 URL 路徑將請求轉發至前端或後端服務。
+
+	-Frontend：Vue 2 前端，使用 Nginx 提供靜態網頁服務。
+
+	-Backend：Spring Boot REST API，處理業務邏輯、JWT 身分驗證及權限控管。
+
+	-MySQL：儲存使用者、角色、選單及權限等資料。
+
+	-Redis：儲存登入相關資訊及 Token 狀態。
+
+	-Docker Compose：管理所有服務、容器生命週期及容器間的網路。
+
+Nginx 反向代理架構
+
+Nginx 作為統一入口，根據請求路徑將流量轉發至對應服務：
+
+| 		請求路徑 	| 		轉發目標		|	 說明				|
+|-------------------|-------------------|-----------------------|
+| /springSecurity/ 	| 	Frontend:80		| 	前端網頁及靜態資源 	|
+| /api/ 			| 	Backend:8081	| 	後端 REST API 		|
 
 
 \## 三、服務連接埠
 
-| 服務 	| 容器名稱 			  |	 本機連接埠 	|
-|-------|---------------------|-------------|
-| 前端 	| springboot-frontend | 	8080 	|
-| 後端	| springboot-backend  | 	8081	|
-| MySQL	| spring-mysql 		  | 	3306 	|
-| Redis | spring-redis 		  | 	6379 	|
+| 		  服務	 	| 容器名稱 			  |	 本機連接埠 	|	 本機連接埠 	|
+|-------------------|---------------------|-------------|---------------|
+| Nginx（反向代理） 	| spring-nginx 		  | 	80 		| 		80  	|
+| 前端 				| springboot-frontend | 	80	 	| 		8082 	|
+| 後端				| springboot-backend  | 	8081	| 		8081	|
+| MySQL				| spring-mysql 		  | 	3306 	| 		3306 	|
+| Redis 			| spring-redis 		  | 	6379 	| 		6379 	|
 
 
-前端網址：http://localhost:8080
+前端網址：http://localhost/springSecurity/
 
-後端網址：http://localhost:8081
+後端 API：http://localhost/api/
 
 \## 四、環境需求
 
@@ -77,7 +97,7 @@
    docker logs --tail 100 springboot-backend
    ```
 
-啟動完成後，開啟 http://localhost:8080 使用系統。
+啟動完成後，開啟 http://localhost/springSecurity/ 使用系統。
 
 
 
